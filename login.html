@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورود به INSTARA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.card{background:white;width:100%;max-width:380px;padding:28px;border-radius:18px;box-shadow:0 5px 25px #0001;text-align:center}
+.logo{font-size:35px;font-weight:bold;color:#d62976;margin-bottom:8px}
+h2{font-size:21px}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:white;font-size:16px;margin-top:12px;cursor:pointer}
+.switch{color:#d62976;cursor:pointer;margin-top:20px}
+#message{font-size:14px;color:#d62976}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="logo">INSTARA</div>
+<h2 id="heading">ساخت حساب کاربری</h2>
+
+<form id="register">
+<input id="name" placeholder="نام شما" required>
+<input id="email" type="email" placeholder="ایمیل" required>
+<input id="password" type="password" placeholder="رمز عبور" minlength="6" required>
+<button type="submit">ثبت‌نام</button>
+</form>
+
+<form id="login" hidden>
+<input id="loginEmail" type="email" placeholder="ایمیل" required>
+<input id="loginPassword" type="password" placeholder="رمز عبور" required>
+<button type="submit">ورود</button>
+</form>
+
+<p class="switch" id="toggle">قبلاً حساب ساخته‌اید؟ ورود</p>
+<p id="message"></p>
+</div>
+
+<script>
+const register=document.getElementById("register");
+const login=document.getElementById("login");
+const heading=document.getElementById("heading");
+const toggle=document.getElementById("toggle");
+const message=document.getElementById("message");
+
+toggle.onclick=()=>{
+const showLogin=!login.hidden;
+register.hidden=showLogin;
+login.hidden=!showLogin;
+heading.textContent=showLogin?"ساخت حساب کاربری":"ورود به اینستارا";
+toggle.textContent=showLogin?"قبلاً حساب ساخته‌اید؟ ورود":"حساب ندارید؟ ثبت‌نام";
+message.textContent="";
+};
+
+register.onsubmit=(e)=>{
+e.preventDefault();
+const user={
+name:document.getElementById("name").value,
+email:document.getElementById("email").value,
+password:document.getElementById("password").value
+};
+let users=JSON.parse(localStorage.getItem("instaraUsers")||"[]");
+if(users.some(u=>u.email===user.email)){
+message.textContent="این ایمیل قبلاً ثبت شده است";
+return;
+}
+users.push(user);
+localStorage.setItem("instaraUsers",JSON.stringify(users));
+message.textContent="ثبت‌نام آزمایشی انجام شد؛ حالا وارد شوید";
+register.reset();
+};
+
+login.onsubmit=(e)=>{
+e.preventDefault();
+let users=JSON.parse(localStorage.getItem("instaraUsers")||"[]");
+const email=document.getElementById("loginEmail").value;
+const password=document.getElementById("loginPassword").value;
+const user=users.find(u=>u.email===email&&u.password===password);
+if(user){
+localStorage.setItem("instaraCurrentUser",JSON.stringify({name:user.name,email:user.email}));
+message.textContent="خوش آمدی "+user.name;
+}else{
+message.textContent="ایمیل یا رمز عبور اشتباه است";
+}
+};
+</script>
+</body>
+</html>
