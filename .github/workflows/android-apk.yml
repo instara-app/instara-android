@@ -13,6 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: دریافت فایل‌های پروژه
         uses: actions/checkout@v4
@@ -24,7 +25,12 @@ jobs:
           java-version: '17'
 
       - name: نصب ابزار اندروید
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: تنظیم Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: ساخت برنامه
         run: |
